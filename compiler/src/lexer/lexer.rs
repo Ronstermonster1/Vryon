@@ -1,4 +1,4 @@
-use crate::ast::{Token, TokenInfo};
+use super::token::{token, TokenInfo};
 
 pub struct Lexer {
     input: Vec<char>,
@@ -17,7 +17,7 @@ impl Lexer {
             read_position: 0,
             ch: None,
             line: 1,
-            column: 0,
+            column: 1,
         };
         lexer.read_char();
         lexer
@@ -46,7 +46,199 @@ impl Lexer {
 
     //Main Tokenization method 
     pub fn tokenize(&mut self) -> Result<Vec<TokenInfo>, String> {
-        let mut tokens = Vec::new()
+        let mut tokens = Vec::new();
+
+        loop {
+            self.skip_whitespace_and_comments();
+
+            let token_line = self.line;
+            let token_column = self.column;
+
+            let token = match self.ch {
+                None => Token::Eof,
+                
+                // Single-character tokens
+                Some('(') => {
+                    self.read_char();
+                    Token::LeftParen
+                }
+                Some(')') => {
+                    self.read_char();
+                    Token::RightParen
+                }
+                Some('{') => {
+                    self.read_char();
+                    Token::LeftBrace
+                }
+                Some('}') => {
+                    self.read_char();
+                    Token::RightBrace
+                }
+                Some('[') => {
+                    self.read_char();
+                    Token::LeftBracket
+                }
+                Some(']') => {
+                    self.read_char();
+                    Token::RightBracket
+                }
+                Some(',') => {
+                    self.read_char();
+                    Token::Comma
+                }
+                Some(';') => {
+                    self.read_char();
+                    Token::Semicolon
+                }
+                Some('+') => {
+                    self.read_char();
+                    Token::Plus
+                }
+                Some('-') => {
+                    self.read_char();
+                    Token::Minus
+                }
+                Some('*') => {
+                    self.read_char();
+                    Token::Star
+                }
+                Some('/') => {
+                    self.read_char();
+                    Token::Slash
+                }
+                Some('%') => {
+                    self.read_char();
+                    Token::Percent
+                }
+                // one or two character tokens
+                Some('=') => {
+                    if self.peek_char() == Some('?') {
+                        self.read_char();
+                        self.read_char();
+                        Token::EqualEqual
+                    }
+                }
+                Some('!') => {
+                    if self.peek_char() == Some('=') {
+                        self.read_char();
+                        self.read_char();
+                        Token::NotEqual
+                    }
+                }
+                Some(':') => {
+                    if self.peek_char() == some('=') {
+                       self.read_char();
+                       self.read_char();
+                       Token::MutInitialise 
+                    }
+                }
+               
+
+
+            }
+        }
     }
-    
+    // Skip whitespace and comments
+    fn skip_whitespace_and_comments(&mut self) {
+        loop{
+            match self.ch {
+                Some(' ') | Some('\t') | Some('\r') => {
+                    self.read_char();
+                }
+                Some('\n') => {
+                    self.line += 1;
+                    self.column = 0;
+                    self.read_char();
+                }
+                Some('/') if self.peek_char() == Some('/') => {
+                    //Line comment
+                    while self.ch.is_some() && self.ch != Some('\n') {
+                        self.read_char();
+                    }
+                }
+                Some('/') if self.peek_char() == Some('*') => {
+                    //block comment
+                    self.read_char(); //consume /
+                    self.read_char(); //consume *
+                    while self.ch.is_some() {
+                        if self.ch == Some('*') && self.peek_char() == Some('/') {
+                            self.read_char(); // consume *
+                            self.read_char(); //consume /
+                            break;
+                        }
+                        if self.ch == Some('\n') {
+                            self.line += 1;
+                            self.column = 0;
+                        }
+                        self.read_char();
+                    }
+                }
+                _ => break,
+            }
+        }
+
+    }
+
+    //Read a string literal
+    fn read_string(&mut self) ->Result<token, String> {
+        self.reach_char(); // consume opening "
+        let start_line = self.line;
+        let mut value = String::new();
+
+        
+        while self.ch.is_some() && self.ch != Some('"') {
+            if self.ch == Some('\\') {
+                self.read_char();
+                match self.ch {
+                    Some('n') => value.push('\n'),
+                    Some('t') => value.push('\t'),
+                    Some('r') => value.push('\r'),
+                    Some('\\') => value.push('\\'),
+                    Some('"') => value.push('"'),
+                    Some(c) => {
+                        return Err(format!(
+                            "Invalid escape sequence '\\{}' at line {}",
+                            c, self.line
+                        ));
+                    }
+                    None => {
+                        return Err(format!("Unterminated string at line {}", start_line));
+                    }
+                }
+                self.read_char();
+            } else {
+                if self.ch == Some('\n') {
+                    self.line += 1;
+                    self.column = 0;
+                }
+                value.push(self.ch.unwrap());
+                self.read_char();
+            }
+        }
+        if self.ch.is_none() {
+            return Err(format!("Unterminated string at line {}", start_line));
+        }
+        self.read_char(); // consume closing "
+        Ok(Token::StringLiteral(value))
+    }
+    // read a number literal
+    fn read_number(&mut self) ->Result<Token, String> {
+        let mut number =  string::new();
+
+        while let Some(c) = self.ch {
+            if c.is_ascii_digit() {
+                number.push(c);
+                self.read_char();
+            } else if c == '.' && self.peek_char().map(|ch| ch.is_ascii_digit()).unwrap_or(false){
+                number.push(c);
+                self.read_char();
+            } else {
+                break;
+            }
+        }
+
+        number.parse::<f64>().map(Token::IntegerLiteral).map_err(|_| format!("Invalid number: {}", number))
+
+
+    }
 }

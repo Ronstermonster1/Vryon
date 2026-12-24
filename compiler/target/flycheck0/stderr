@@ -1,1 +1,4 @@
-    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.03s
+    Checking VRYON- v0.1.0 (C:\Users\ronnie\vryon\Vryon-\compiler)
+error: could not compile `VRYON-` (bin "VRYON-") due to 27 previous errors; 1 warning emitted
+warning: build failed, waiting for other jobs to finish...
+error: could not compile `VRYON-` (bin "VRYON-" test) due to 27 previous errors; 1 warning emitted
