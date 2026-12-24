@@ -32,7 +32,7 @@ pub enum Token {
     NilLiteral,
 
     //Initialisation and assignment 
-    
+    Assign, //=
     PlusAssign, // +=
     MinusAssign, // -=
     MultiplyAssign, // *=
@@ -46,7 +46,6 @@ pub enum Token {
     RightShiftAssign, // >>=
     MutInitialise, // :=
     ConstInitialise, // ::
-    EqualEqual, // =?
     
     //Arrows
     StructArrow, // =>
@@ -75,6 +74,7 @@ pub enum Token {
     //Comparison Operators
     LessThan,
     GreaterThan,
+    EqualEqual,
     NotEqual,
     LessEqual,
     GreaterEqual,
@@ -101,6 +101,7 @@ pub enum Token {
     At, // @
     Hash, // #
     FatArrow, // =>
+    Arrow, // ->
 
     //Control Flow Keywords
     If,
@@ -143,10 +144,10 @@ pub enum Token {
     //Punctuation and delimiters
     LeftParen,
     RightParen,
-    LeftBrace, // {
-    RightBrace, // }
-    LeftBracket, //[
-    RightBracket,//]
+    LeftBrace, // [
+    RightBrace, // ]
+    LeftBracket,
+    RightBracket,
     Comma,
     Semicolon,
     Dot,
@@ -154,12 +155,17 @@ pub enum Token {
     BackSlash,
 
     //Literal Token Types
+    IntegerLiteral,
+    FloatLiteral,
+    StringLiteral,
     CharacterLiteral,
     BooleanLiteral,
+    NilLiteral,
     HexLiteral,
     BinaryLiteral,
     OctalLiteral,
     RawStringLiteral,
+    DirectiveString,
 
     //Special Tokens
     Eof,
@@ -168,7 +174,6 @@ pub enum Token {
 #[derive(Debug, Clone)]
 pub struct TokenInfo {
     pub token: Token,
-    pub lexeme: String,
     pub line: usize,
     pub column: usize,
 }
