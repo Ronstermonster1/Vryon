@@ -2,7 +2,7 @@ use crate::ast::{Token, TokenInfo};
 
 pub struct Lexer {
     input: Vec<char>,
-    Position: usize, //current position in input
+    position: usize, //current position in input
     read_position: usize,// Current reading position (after the current char) 
     ch: Option<char>, //current char under examination
     line: usize, //Current line number
@@ -13,7 +13,7 @@ impl Lexer {
     pub fn new(input: String) -> Self {
         let mut lexer = Lexer {
             input: input.chars().collect(),
-            Position: 0,
+            position: 0,
             read_position: 0,
             ch: None,
             line: 1,
@@ -29,11 +29,24 @@ impl Lexer {
         } else {
             self.ch = Some(self.input[self.read_position]);
         }
+        self.position = self.read_position;
+        self.read_position += 1;
+        self.column += 1;
+        
     }
 
     // peak at the next char withouth advancing 
     fn peek_char(&self) -> Option<char> {
-        
+        if self.read_position >= self.input.len() {
+            None 
+        } else {
+            Some(self.input[self.read_position])
+        }
+    }
+
+    //Main Tokenization method 
+    pub fn tokenize(&mut self) -> Result<Vec<TokenInfo>, String> {
+        let mut tokens = Vec::new()
     }
     
 }

@@ -1,10 +1,10 @@
 #[derive(Debug, Clone, PartialEq)]
 pub enum Token {
     //Keywords
-    Make,
-    Mut,
-    Pub,
-    Local,
+    Make, 
+    Mut, 
+    Pub, 
+    Local, 
     Protected,
     Constant,
 
@@ -32,29 +32,28 @@ pub enum Token {
     NilLiteral,
 
     //Initialisation and assignment 
-    Assign,
-    PlusAssign,
-    MinusAssign,
-    MultiplyAssign,
-    DivideAssign,
-    RemainderAssign,
-    PowerAssign,
-    BitWiseAndAssign,
-    BitWiseOrAssign,
-    BitWiseXorAssign,
-    LeftShiftAssign,
-    RightShiftAssign, 
-    MutInitialise,
-    ConstInitialise,
+    Assign, //=
+    PlusAssign, // +=
+    MinusAssign, // -=
+    MultiplyAssign, // *=
+    DivideAssign, // /= 
+    RemainderAssign,// %=
+    PowerAssign, // **=
+    BitWiseAndAssign, //&=
+    BitWiseOrAssign,//|=
+    BitWiseXorAssign,// ^=
+    LeftShiftAssign,// <<=
+    RightShiftAssign, // >>=
+    MutInitialise, // :=
+    ConstInitialise, // ::
     
     //Arrows
-    StructArrow,
-    Arrow,
-    PackageArrow,
+    StructArrow, // =>
+    Arrow, // ->
+    PackageArrow, // :->
     
     //References and packag selection
-    Reference,
-    Pointer,
+    Reference, // &
 
     //Arithemetic operators 
     Plus,
@@ -82,27 +81,27 @@ pub enum Token {
     ThreeWayCompare,
 
     //Bitwise Operators
-    Ampersand,
-    Pipe,
-    Caret,
-    Tilde,
-    LeftShift,
-    RightShift,
-    UnsignedRightShift, 
+    Ampersand, //&
+    Pipe, // |
+    Caret, // ^
+    Tilde, // ~
+    LeftShift, // <<
+    RightShift, // >>
+    UnsignedRightShift, // >>> 
 
     //Useful operators
-    Question, 
-    NullCoalesce,
-    OptionalDot,
-    OptionalBracket,
-    Range,
-    RangeInclusive,
-    Spread,
-    Pipeline,
-    At,
-    Hash,
-    FatArrow,
-    Arrow,
+    Question, // ?
+    NullCoalesce,// ??
+    OptionalDot,// ?.
+    OptionalBracket, // ?[
+    Range, //..
+    RangeInclusive, //..=
+    Spread,//...
+    Pipeline, // |>
+    At, // @
+    Hash, // #
+    FatArrow, // =>
+    Arrow, // ->
 
     //Control Flow Keywords
     If,
@@ -145,15 +144,14 @@ pub enum Token {
     //Punctuation and delimiters
     LeftParen,
     RightParen,
-    LeftBrace,
-    RightBrace,
+    LeftBrace, // [
+    RightBrace, // ]
     LeftBracket,
     RightBracket,
     Comma,
     Semicolon,
     Dot,
     Colon,
-    ConstInitialise,
     BackSlash,
 
     //Literal Token Types
