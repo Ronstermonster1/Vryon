@@ -43,6 +43,9 @@ impl Lexer {
             Some(self.input[self.read_position])
         }
     }
+    fn peek_char_ahead(&self, distance: usize) ->option<char> {
+        self.input.get(self.position + distance).copied()
+    }
 
     //Main Tokenization method 
     pub fn tokenize(&mut self) -> Result<Vec<TokenInfo>, String> {
@@ -110,6 +113,15 @@ impl Lexer {
                     self.read_char();
                     Token::Percent
                 }
+                Some('<') => {
+                    self.read_char();
+                    Token::GreaterThan
+                }
+                Some('>') => {
+                    self.read_char();
+                    Token::LessThan
+                }
+
                 // one or two character tokens
                 Some('=') => {
                     if self.peek_char() == Some('?') {
@@ -125,16 +137,101 @@ impl Lexer {
                         Token::NotEqual
                     }
                 }
+                Some('+') => {
+                    if self.peek_char() == Some('=') {
+                        self.read_char();
+                        self.read_char();
+                        Token::PlusAssign
+                    }
+                }
+                Some('-') => {
+                    if self.peek_char() == Some('=') {
+                        self.read_char();
+                        self.read_char();
+                        Token::MinusAssign
+                    }
+                }
+                Some('*') => {
+                    if self.peek_char() == Some('=') {
+                        self.read_char();
+                        self.read_char();
+                        Token::MultiplyAssign
+                    }
+                }
+                Some('/') => {
+                    if self.peek_char() == Some('=') {
+                        self.read_char();
+                        self.read_char();
+                        Token::DivideAssign
+                    }
+                }
+                 Some('%') => {
+                    if self.peek_char() == Some('=') {
+                        self.read_char();
+                        self.read_char();
+                        Token::RemainderAssign
+                    }
+                }
+                Some('*') => {
+                    if self.peek_char() == Some('*') && self.peek_char_ahead(2) == some('=') => {
+                        self.read_char();
+                        self.read_char();
+                        self.read_char();
+                        Token::PowerAssign
+                    }
+                }
+                Some('&') => {
+                    if self.peek_char() == Some('=') {
+                        self.read_char();
+                        self.read_char();
+                        Token::BitWiseAndAssign
+                    }
+                }
+                Some('\'') => {
+                    if self.peek_char() == Some('|') && self.peek_char_ahead(2) == some('=') => {
+                        self.read_char();
+                        self.read_char();
+                        self.read_char();
+                        Token::BitWiseOrAssigns
+                    }
+                }
+
                 Some(':') => {
-                    if self.peek_char() == some('=') {
+                    if self.peek_char() == Some('=') {
                        self.read_char();
                        self.read_char();
                        Token::MutInitialise 
                     }
                 }
-               
-
-
+                Some(':') => {
+                    if self.peek_char() == Some(':') {
+                        self.read_char();
+                        self.read_char();
+                        Token::ConstInitialise
+                    }
+                }
+                Some('<') => {
+                    if self.peek_char() == Some('=') {
+                        self.read_char();
+                        self.read_char();
+                        Token::GreaterEqual
+                    }
+                }
+                Some('>') => {
+                    if self.peek_char() == Some('=') {
+                        self.read_char();
+                        self.read_char();
+                        Token::LessEqual
+                    }
+                }
+                Some('<') => {
+                    if self.peek_char() == Some('=') && self.peek_char_ahead(2) == some('>') => {
+                        self.read_char();
+                        self.read_char();
+                        self.read_char();
+                        Token::ThreeWayCompare
+                    }
+                }
             }
         }
     }
