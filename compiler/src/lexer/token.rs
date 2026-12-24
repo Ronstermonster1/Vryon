@@ -1,5 +1,5 @@
 #[derive(Debug, Clone, PartialEq)]
-pub enum token {
+pub enum Token {
     //Keywords
     Make, 
     Mut, 
@@ -75,7 +75,6 @@ pub enum token {
     //Comparison Operators
     LessThan,
     GreaterThan,
-    EqualEqual,
     NotEqual,
     LessEqual,
     GreaterEqual,
@@ -168,7 +167,7 @@ pub enum token {
 
 #[derive(Debug, Clone)]
 pub struct TokenInfo {
-    pub token: token,
+    pub token: Token,
     pub lexeme: String,
     pub line: usize,
     pub column: usize,

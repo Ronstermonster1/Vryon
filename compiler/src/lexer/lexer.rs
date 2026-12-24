@@ -1,4 +1,4 @@
-use super::token::{token, TokenInfo};
+use super::token::{Token, TokenInfo};
 
 pub struct Lexer {
     input: Vec<char>,
@@ -100,7 +100,7 @@ impl Lexer {
                 }
                 Some('*') => {
                     self.read_char();
-                    Token::Star
+                    Token::Multiply
                 }
                 Some('/') => {
                     self.read_char();
@@ -180,7 +180,7 @@ impl Lexer {
     }
 
     //Read a string literal
-    fn read_string(&mut self) ->Result<token, String> {
+    fn read_string(&mut self) ->Result<Token, String> {
         self.reach_char(); // consume opening "
         let start_line = self.line;
         let mut value = String::new();
