@@ -270,7 +270,7 @@ impl Lexer {
                 Some(c) if c.is_ascii_digit() =>self.read_number()?,
 
                 //Identifiers and keywords 
-                Some(c) if c.is_alphabetic() || c == '_' => self.read_identifier()?,
+                Some(c) if c.is_alphabetic() || c == '_' => self.read_identifier(),
 
                 Some(c) => {
                     return Err(format!( "Unexpected character '{}' at line {}, column {}",c, self.line, self.column));
