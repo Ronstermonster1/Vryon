@@ -1,3 +1,5 @@
+use core::num;
+
 use super::token::{Token, TokenInfo};
 
 pub struct Lexer {
@@ -43,14 +45,14 @@ impl Lexer {
             Some(self.input[self.read_position])
         }
     }
-    fn peek_char_ahead(&self, distance: usize) ->option<char> {
+    fn peek_char_ahead(&self, distance: usize) ->Option<char> {
         self.input.get(self.position + distance).copied()
     }
 
     //Main Tokenization method 
     pub fn tokenize(&mut self) -> Result<Vec<TokenInfo>, String> {
         let mut tokens = Vec::new();
-
+ 
         loop {
             self.skip_whitespace_and_comments();
 
@@ -128,6 +130,8 @@ impl Lexer {
                         self.read_char();
                         self.read_char();
                         Token::EqualEqual
+                    } else {
+                        return Err(format!("Unexpected '=' at line {}, column {}", self.line, self.column));
                     }
                 }
                 Some('!') => {
@@ -135,6 +139,8 @@ impl Lexer {
                         self.read_char();
                         self.read_char();
                         Token::NotEqual
+                    }else {
+                        return Err(format!("Unexpected '!' at line {}, column {}", self.line, self.column));
                     }
                 }
                 Some('+') => {
@@ -142,6 +148,9 @@ impl Lexer {
                         self.read_char();
                         self.read_char();
                         Token::PlusAssign
+                    }else {
+                        self.read_char();
+                        Token::Plus
                     }
                 }
                 Some('-') => {
@@ -149,6 +158,9 @@ impl Lexer {
                         self.read_char();
                         self.read_char();
                         Token::MinusAssign
+                    }else {
+                        self.read_char();
+                        Token::Minus
                     }
                 }
                 Some('*') => {
@@ -156,6 +168,9 @@ impl Lexer {
                         self.read_char();
                         self.read_char();
                         Token::MultiplyAssign
+                    }else {
+                        self.read_char();
+                        Token::Multiply
                     }
                 }
                 Some('/') => {
@@ -163,6 +178,9 @@ impl Lexer {
                         self.read_char();
                         self.read_char();
                         Token::DivideAssign
+                    }else {
+                        self.read_char();
+                        Token::Slash
                     }
                 }
                  Some('%') => {
@@ -170,14 +188,20 @@ impl Lexer {
                         self.read_char();
                         self.read_char();
                         Token::RemainderAssign
+                    }else {
+                        self.read_char();
+                        Token::Percent
                     }
                 }
                 Some('*') => {
-                    if self.peek_char() == Some('*') && self.peek_char_ahead(2) == some('=') => {
+                    if self.peek_char() == Some('*') && self.peek_char_ahead(2) == Some('='){
                         self.read_char();
                         self.read_char();
                         self.read_char();
                         Token::PowerAssign
+                    } else {
+                        self.read_char();
+                        Token::Multiply
                     }
                 }
                 Some('&') => {
@@ -185,22 +209,18 @@ impl Lexer {
                         self.read_char();
                         self.read_char();
                         Token::BitWiseAndAssign
+                    }else {
+                        self.read_char();
+                        Token::Ampersand
                     }
                 }
-                Some('\'') => {
-                    if self.peek_char() == Some('|') && self.peek_char_ahead(2) == some('=') => {
-                        self.read_char();
-                        self.read_char();
-                        self.read_char();
-                        Token::BitWiseOrAssigns
-                    }
-                }
-
                 Some(':') => {
                     if self.peek_char() == Some('=') {
                        self.read_char();
                        self.read_char();
                        Token::MutInitialise 
+                    } else {
+                        return Err(format!("Unexpected ':' at line {}, column {}", self.line, self.column));
                     }
                 }
                 Some(':') => {
@@ -208,6 +228,8 @@ impl Lexer {
                         self.read_char();
                         self.read_char();
                         Token::ConstInitialise
+                    }else {
+                        return Err(format!("Unexpected ':' at line {}, column {}", self.line, self.column));
                     }
                 }
                 Some('<') => {
@@ -215,6 +237,9 @@ impl Lexer {
                         self.read_char();
                         self.read_char();
                         Token::GreaterEqual
+                    }else {
+                        self.read_char();
+                        Token::GreaterThan
                     }
                 }
                 Some('>') => {
@@ -222,18 +247,43 @@ impl Lexer {
                         self.read_char();
                         self.read_char();
                         Token::LessEqual
+                    }else {
+                        self.read_char();
+                        Token::LessThan
                     }
                 }
                 Some('<') => {
-                    if self.peek_char() == Some('=') && self.peek_char_ahead(2) == some('>') => {
+                    if self.peek_char() == Some('=') && self.peek_char_ahead(2) == Some('>') {
                         self.read_char();
                         self.read_char();
                         self.read_char();
                         Token::ThreeWayCompare
+                    }else {
+                        return Err(format!("Unexpected '<' at line {}, column {}", self.line, self.column));
                     }
                 }
+                
+                //String Literals
+                Some('"') => self.read_string()?,
+
+                //Number literals
+                Some(c) if c.is_ascii_digit() =>self.read_number()?,
+
+                //Identifiers and keywords 
+                Some(c) if c.is_alphabetic() || c == '_' => self.read_identifier()?,
+
+                Some(c) => {
+                    return Err(format!( "Unexpected character '{}' at line {}, column {}",c, self.line, self.column));
+                }
+
+            };
+
+            tokens.push(TokenInfo { token: token.clone(), line: token_line, column: token_column,});
+            if token == Token::Eof {
+                break;
             }
         }
+        Ok(tokens)
     }
     // Skip whitespace and comments
     fn skip_whitespace_and_comments(&mut self) {
@@ -278,7 +328,7 @@ impl Lexer {
 
     //Read a string literal
     fn read_string(&mut self) ->Result<Token, String> {
-        self.reach_char(); // consume opening "
+        self.read_char(); // consume opening "
         let start_line = self.line;
         let mut value = String::new();
 
@@ -316,26 +366,106 @@ impl Lexer {
             return Err(format!("Unterminated string at line {}", start_line));
         }
         self.read_char(); // consume closing "
-        Ok(Token::StringLiteral(value))
+        Ok(Token::StringLiteral)
     }
     // read a number literal
-    fn read_number(&mut self) ->Result<Token, String> {
-        let mut number =  string::new();
+    fn read_number(&mut self) -> Result<Token, String> {
+        let mut number = String::new();
+        let mut is_float = false;
 
         while let Some(c) = self.ch {
             if c.is_ascii_digit() {
                 number.push(c);
                 self.read_char();
-            } else if c == '.' && self.peek_char().map(|ch| ch.is_ascii_digit()).unwrap_or(false){
+            } 
+            else if c == '.'
+                && !is_float
+                && self.peek_char().map(|ch| ch.is_ascii_digit()).unwrap_or(false)
+            {
                 number.push(c);
+                is_float = true;
+                self.read_char();
+            } 
+            else {
+                break;
+            }
+        }
+
+        if is_float {
+            Ok(Token::FloatLiteral(number))
+        } else {
+            Ok(Token::IntegerLiteral(number))
+        }
+    }
+
+    //Read an identifier or keyword
+    fn read_identifier(&mut self) ->Token {
+        let mut identifier = String::new();
+        while let Some(c) = self.ch {
+            if c.is_alphanumeric() || c == '_' {
+                identifier.push(c);
                 self.read_char();
             } else {
                 break;
             }
         }
+        //check if its a keyword
+        match identifier.as_str() {
+            "make" => Token::Make,
+            "mut" => Token::Mut,
+            "pub" => Token::Pub,
+            "local" => Token::Local,
+            "protected" =>Token::Protected,
+            "const" => Token::Constant, 
+            "struct" => Token::Struct,
+            "fn" => Token::Fn,
+            "implement" =>Token::Implement,
+            "enum" => Token::Enum,
+            "trait" =>Token::Trait,
+            "type" =>Token::Type,
+            "Alias" =>Token::Alias,
 
-        number.parse::<f64>().map(Token::IntegerLiteral).map_err(|_| format!("Invalid number: {}", number))
+            "eve" =>Token::Eve,
+            "expect" =>Token::Expect,
+            "call" => Token::Call,
+            "if" => Token::If,
+            "else" =>Token::Else,
+            "match" => Token::Match,
+            "case" => Token::Case,
+            "default" => Token::Default,
+            "for" => Token::For,
+            "while" => Token::While,
+            "loop" => Token::Loop,
+            "in" => Token::In,
+            "break" => Token::Break,
+            "continue" => Token::Continue,
+            "return" => Token::Return,
+            "yield" => Token::Yield,
+            "defer" => Token::Defer,
 
+            "try" => Token::Try,
+            "catch" => Token::Catch,
+            "finally" => Token::Finally,
+            "throw" => Token::Throw,
+            "ensuring" => Token::Ensuring,
 
+            "use"  => Token::Use,
+            "module" => Token::Module,
+            "ll"  => Token::Ll,
+            "native"=> Token::Native,
+            "package" => Token::Package,
+            "import" => Token::Import,
+            "export" => Token::Export,
+            "as"  => Token::As,
+            "async" => Token::Async,
+            "await" => Token::Await,
+            "spawn" => Token::Spawn,
+            "thread"=> Token::Thread,
+            "lock" => Token::Lock,
+            "nil"  => Token::NilLiteral,
+            "true" => Token::True,
+            "false" => Token::False,
+            _ => Token::Identifier(identifier),
+        }
     }
 }

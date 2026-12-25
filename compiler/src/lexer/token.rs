@@ -24,9 +24,9 @@ pub enum Token {
 
 
     //Identifiers and literals
-    Identifier,
-    IntegerLiteral,
-    FloatLiteral,
+    Identifier(String),
+    IntegerLiteral(String),
+    FloatLiteral(String),
     StringLiteral,
     DirectiveString,
     NilLiteral,
@@ -49,7 +49,6 @@ pub enum Token {
     
     //Arrows
     StructArrow, // =>
-    Arrow, // ->
     PackageArrow, // :->
     
     //References and packag selection
@@ -155,17 +154,15 @@ pub enum Token {
     BackSlash,
 
     //Literal Token Types
-    IntegerLiteral,
-    FloatLiteral,
-    StringLiteral,
     CharacterLiteral,
-    BooleanLiteral,
-    NilLiteral,
+    BooleanLiteral(bool),
     HexLiteral,
     BinaryLiteral,
     OctalLiteral,
     RawStringLiteral,
-    DirectiveString,
+    True,
+    False,
+    
 
     //Special Tokens
     Eof,
