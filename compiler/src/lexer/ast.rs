@@ -41,7 +41,7 @@ pub enum Expr {
     //List indexgin: List[index]
     Index {
         object: Box<Expr>,
-        Index: Box<Expr>,
+        index: Box<Expr>,
     },
 
     //List literal: [1,2,3]
@@ -58,7 +58,28 @@ pub enum Expr {
 pub enum Scope {
     Public,
     Local,
-    Protectec,
+    Protected,
+}
+#[derive(Debug, Clone, PartialEq)]
+pub enum Mutability {
+    Mutable,
+    Constant,
+}
+#[derive(Debug, Clone, PartialEq)]
+pub enum Types {
+    // Integer types 
+    Int,
+    Float,
+    Bool,
+    String,
+    Char,
+
+    //no return value
+    Void,
+
+    //user defined types
+    Named(String),
+
 }
 //Statement Nodes
 #[derive(Debug, Clone, PartialEq)]
@@ -67,7 +88,72 @@ pub enum Stmt {
     Expression(Expr),
 
     //Variable 
-    make {
-        type
-    }
+    Make {
+        scope: Scope,
+        mutability: Mutability,
+        name: Stirng,
+        type_annotation: Option<String>,
+        value: Expr, 
+    },
+
+    // Block: {stmt1; stmt2;}
+    Block(Vec<Stmt>),
+
+    //If Statment: if expr {block} else {block}
+    If {
+        condition: Expr,
+        then_branch: Box<Stmt>,
+        else_branch: Option<Box<Stmt>>,
+    },
+
+    //Whole loop: while expr {block}
+    While {
+        condition: Expr,
+        body: Box<Stmt>,
+    },
+    //For loop: for item in iterable {block}
+    For {
+        variable: String,
+        iterable: Expr,
+        body: Box<Stmt>,
+    },
+    //Function Decleration: fn name(params) {body}
+    Fn {
+        name: String,
+        scope: Scope,
+        params: Vec<String>,
+        return_type: Option<Types>,
+        body: Vec<Stmt>,
+    },
+
+    //Return statement: return Expr;
+    Return(Option<Expr>),
 }
+
+//operators 
+#[derive(Debug,Clone, PartialEq)]
+pub enum UnaryOp {
+    Minus, // -
+    Not, // not
+}
+#[derive(Debug,Clone, PartialEq)]
+pub enum BinaryOp {
+    //Arithmetic 
+    Add,
+    Subtract,
+    Multiply,
+    Divide,
+    Modulo,
+
+    //comparison
+    Equal,
+    NotEqual,
+    Less,
+    LessEqual,
+    Greater,
+    GreaterEqual,
+
+    And,
+    Or,
+}
+
