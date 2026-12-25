@@ -48,243 +48,144 @@ impl Lexer {
     fn peek_char_ahead(&self, distance: usize) ->Option<char> {
         self.input.get(self.position + distance).copied()
     }
-
-    //Main Tokenization method 
+    // Main Tokenization method
     pub fn tokenize(&mut self) -> Result<Vec<TokenInfo>, String> {
         let mut tokens = Vec::new();
- 
+
+        // Operator lookup table (longest operators first)
+        let operators: &[(&str, Token)] = &[
+            // Three-character operators
+            (":->", Token::PackageArrow),
+            ("<=>", Token::ThreeWayCompare),
+            ("**=", Token::PowerAssign),
+            ("<<=", Token::LeftShiftAssign),
+            (">>=", Token::RightShiftAssign),
+            ("..=", Token::RangeInclusive),
+            ("...", Token::Spread),
+            (">>>", Token::UnsignedRightShift),
+
+            // Two-character operators
+            ("=?", Token::EqualEqual),
+            ("!=", Token::NotEqual),
+            ("+=", Token::PlusAssign),
+            ("-=", Token::MinusAssign),
+            ("*=", Token::MultiplyAssign),
+            ("/=", Token::DivideAssign),
+            ("%=", Token::RemainderAssign),
+            ("&=", Token::BitWiseAndAssign),
+            ("|=", Token::BitWiseOrAssign),
+            ("^=", Token::BitWiseXorAssign),
+            ("++", Token::Increment),
+            ("--", Token::Decrement),
+            ("**", Token::Power),
+            ("&&", Token::LogicalAnd),
+            ("||", Token::LogicalOr),
+            ("^^", Token::LogicalXor),
+            ("<<", Token::LeftShift),
+            (">>", Token::RightShift),
+            ("??", Token::NullCoalesce),
+            ("?.", Token::OptionalDot),
+            ("?[", Token::OptionalBracket),
+            ("..", Token::Range),
+            ("|>", Token::Pipeline),
+            ("->", Token::Arrow),
+            ("=>", Token::StructArrow),
+            (":=", Token::MutInitialise),
+            ("::", Token::ConstInitialise),
+            ("<=", Token::LessEqual),
+            (">=", Token::GreaterEqual),
+
+            // Single-character operators
+            ("+", Token::Plus),
+            ("-", Token::Minus),
+            ("*", Token::Multiply),
+            ("/", Token::Slash),
+            ("%", Token::Percent),
+            ("<", Token::LessThan),
+            (">", Token::GreaterThan),
+            ("&", Token::Ampersand),
+            ("|", Token::Pipe),
+            ("^", Token::Caret),
+            ("~", Token::Tilde),
+            ("!", Token::LogicalNot),
+            ("?", Token::Question),
+            (".", Token::Dot),
+            (":", Token::Colon),
+            ("@", Token::At),
+            ("#", Token::Hash),
+            ("\\", Token::BackSlash),
+
+            ("(", Token::LeftParen),
+            (")", Token::RightParen),
+            ("{", Token::LeftBrace),
+            ("}", Token::RightBrace),
+            ("[", Token::LeftBracket),
+            ("]", Token::RightBracket),
+            (",", Token::Comma),
+            (";", Token::Semicolon),
+        ];
+
         loop {
             self.skip_whitespace_and_comments();
 
             let token_line = self.line;
             let token_column = self.column;
 
-            let token = match self.ch {
-                None => Token::Eof,
-                
-                // Single-character tokens
-                Some('(') => {
+            // Find a matching operator
+            let operator_match = operators.iter().find(|(symbol, _)| {
+                symbol.chars().enumerate().all(|(i, expected)| {
+                    self.input.get(self.position + i) == Some(&expected)
+                })
+            });
+
+            let token = if let Some((symbol, operator_token)) = operator_match {
+                let token = operator_token.clone();
+
+                // Consume all characters belonging to the operator
+                for _ in 0..symbol.chars().count() {
                     self.read_char();
-                    Token::LeftParen
-                }
-                Some(')') => {
-                    self.read_char();
-                    Token::RightParen
-                }
-                Some('{') => {
-                    self.read_char();
-                    Token::LeftBrace
-                }
-                Some('}') => {
-                    self.read_char();
-                    Token::RightBrace
-                }
-                Some('[') => {
-                    self.read_char();
-                    Token::LeftBracket
-                }
-                Some(']') => {
-                    self.read_char();
-                    Token::RightBracket
-                }
-                Some(',') => {
-                    self.read_char();
-                    Token::Comma
-                }
-                Some(';') => {
-                    self.read_char();
-                    Token::Semicolon
-                }
-                Some('+') => {
-                    self.read_char();
-                    Token::Plus
-                }
-                Some('-') => {
-                    self.read_char();
-                    Token::Minus
-                }
-                Some('*') => {
-                    self.read_char();
-                    Token::Multiply
-                }
-                Some('/') => {
-                    self.read_char();
-                    Token::Slash
-                }
-                Some('%') => {
-                    self.read_char();
-                    Token::Percent
-                }
-                Some('<') => {
-                    self.read_char();
-                    Token::GreaterThan
-                }
-                Some('>') => {
-                    self.read_char();
-                    Token::LessThan
                 }
 
-                // one or two character tokens
-                Some('=') => {
-                    if self.peek_char() == Some('?') {
-                        self.read_char();
-                        self.read_char();
-                        Token::EqualEqual
-                    } else {
-                        return Err(format!("Unexpected '=' at line {}, column {}", self.line, self.column));
-                    }
-                }
-                Some('!') => {
-                    if self.peek_char() == Some('=') {
-                        self.read_char();
-                        self.read_char();
-                        Token::NotEqual
-                    }else {
-                        return Err(format!("Unexpected '!' at line {}, column {}", self.line, self.column));
-                    }
-                }
-                Some('+') => {
-                    if self.peek_char() == Some('=') {
-                        self.read_char();
-                        self.read_char();
-                        Token::PlusAssign
-                    }else {
-                        self.read_char();
-                        Token::Plus
-                    }
-                }
-                Some('-') => {
-                    if self.peek_char() == Some('=') {
-                        self.read_char();
-                        self.read_char();
-                        Token::MinusAssign
-                    }else {
-                        self.read_char();
-                        Token::Minus
-                    }
-                }
-                Some('*') => {
-                    if self.peek_char() == Some('=') {
-                        self.read_char();
-                        self.read_char();
-                        Token::MultiplyAssign
-                    }else {
-                        self.read_char();
-                        Token::Multiply
-                    }
-                }
-                Some('/') => {
-                    if self.peek_char() == Some('=') {
-                        self.read_char();
-                        self.read_char();
-                        Token::DivideAssign
-                    }else {
-                        self.read_char();
-                        Token::Slash
-                    }
-                }
-                 Some('%') => {
-                    if self.peek_char() == Some('=') {
-                        self.read_char();
-                        self.read_char();
-                        Token::RemainderAssign
-                    }else {
-                        self.read_char();
-                        Token::Percent
-                    }
-                }
-                Some('*') => {
-                    if self.peek_char() == Some('*') && self.peek_char_ahead(2) == Some('='){
-                        self.read_char();
-                        self.read_char();
-                        self.read_char();
-                        Token::PowerAssign
-                    } else {
-                        self.read_char();
-                        Token::Multiply
-                    }
-                }
-                Some('&') => {
-                    if self.peek_char() == Some('=') {
-                        self.read_char();
-                        self.read_char();
-                        Token::BitWiseAndAssign
-                    }else {
-                        self.read_char();
-                        Token::Ampersand
-                    }
-                }
-                Some(':') => {
-                    if self.peek_char() == Some('=') {
-                       self.read_char();
-                       self.read_char();
-                       Token::MutInitialise 
-                    } else {
-                        return Err(format!("Unexpected ':' at line {}, column {}", self.line, self.column));
-                    }
-                }
-                Some(':') => {
-                    if self.peek_char() == Some(':') {
-                        self.read_char();
-                        self.read_char();
-                        Token::ConstInitialise
-                    }else {
-                        return Err(format!("Unexpected ':' at line {}, column {}", self.line, self.column));
-                    }
-                }
-                Some('<') => {
-                    if self.peek_char() == Some('=') {
-                        self.read_char();
-                        self.read_char();
-                        Token::GreaterEqual
-                    }else {
-                        self.read_char();
-                        Token::GreaterThan
-                    }
-                }
-                Some('>') => {
-                    if self.peek_char() == Some('=') {
-                        self.read_char();
-                        self.read_char();
-                        Token::LessEqual
-                    }else {
-                        self.read_char();
-                        Token::LessThan
-                    }
-                }
-                Some('<') => {
-                    if self.peek_char() == Some('=') && self.peek_char_ahead(2) == Some('>') {
-                        self.read_char();
-                        self.read_char();
-                        self.read_char();
-                        Token::ThreeWayCompare
-                    }else {
-                        return Err(format!("Unexpected '<' at line {}, column {}", self.line, self.column));
-                    }
-                }
-                
-                //String Literals
-                Some('"') => self.read_string()?,
+                token
+            } else {
+                match self.ch {
+                    None => Token::Eof,
 
-                //Number literals
-                Some(c) if c.is_ascii_digit() =>self.read_number()?,
+                    // String literals
+                    Some('"') => self.read_string()?,
 
-                //Identifiers and keywords 
-                Some(c) if c.is_alphabetic() || c == '_' => self.read_identifier(),
+                    // Number literals
+                    Some(c) if c.is_ascii_digit() => self.read_number()?,
 
-                Some(c) => {
-                    return Err(format!( "Unexpected character '{}' at line {}, column {}",c, self.line, self.column));
+                    // Identifiers and keywords
+                    Some(c) if c.is_alphabetic() || c == '_' => {
+                        self.read_identifier()
+                    }
+
+                    Some(c) => {
+                        return Err(format!(
+                            "Unexpected character '{}' at line {}, column {}",
+                            c, self.line, self.column
+                        ));
+                    }
                 }
-
             };
 
-            tokens.push(TokenInfo { token: token.clone(), line: token_line, column: token_column,});
+            tokens.push(TokenInfo {
+                token: token.clone(),
+                line: token_line,
+                column: token_column,
+            });
+
             if token == Token::Eof {
                 break;
             }
         }
+
         Ok(tokens)
     }
+
+
     // Skip whitespace and comments
     fn skip_whitespace_and_comments(&mut self) {
         loop{

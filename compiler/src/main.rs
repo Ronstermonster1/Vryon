@@ -1,9 +1,5 @@
 mod lexer;
-mod token;
-
-use lexer::Lexer;
-
-use crate::lexer::{lexer::Lexer, token::TokenInfo};
+use crate::lexer::lexer::Lexer;
 
 fn main() {
     let source = r#"
