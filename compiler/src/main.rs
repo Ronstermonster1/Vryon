@@ -1,4 +1,6 @@
 mod lexer;
+mod ast;
+mod parser;
 use crate::lexer::lexer::Lexer;
 
 fn main() {

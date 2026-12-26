@@ -1,3 +1,5 @@
+use std::string;
+
 //expression nodes
 #[derive(Debug, Clone, PartailEq)]
 pub enum Expr {
@@ -89,9 +91,9 @@ pub enum Stmt {
 
     //Variable 
     Make {
+        name: String,
         scope: Scope,
         mutability: Mutability,
-        name: Stirng,
         type_annotation: Option<String>,
         value: Expr, 
     },
