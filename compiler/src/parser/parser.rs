@@ -7,7 +7,7 @@ pub struct Parser {
 }
 
 impl Parser {
-    pub fn new(tokens: vec<TokenInfo>) ->Self {
+    pub fn new(tokens: Vec<TokenInfo>) ->Self {
         Parser {tokens, current: 0}
     }
     //Parse the entire program
@@ -15,7 +15,7 @@ impl Parser {
         let mut statements = Vec::new();
 
         while !self.is_at_end() {
-            statements.psuh(self.parse_statement()?);
+            statements.push(self.parse_statement()?);
 
         }
         Ok(statements)
@@ -35,7 +35,11 @@ impl Parser {
         let mutability = self.parse_mutability()?;
         
         let name = if let Token::Identifier(n) = &self.peek().token {
-            
+            let name = n.clone();
+            self.advance();
+            name
+        } else {
+            return Err(self.error("Expected identifier"));
         }
 
     }

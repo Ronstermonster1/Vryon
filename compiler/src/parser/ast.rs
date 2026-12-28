@@ -1,7 +1,7 @@
-use std::string;
+
 
 //expression nodes
-#[derive(Debug, Clone, PartailEq)]
+#[derive(Debug, Clone, PartialEq)]
 pub enum Expr {
     //Literals 
     Integer(i64),
