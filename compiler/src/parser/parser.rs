@@ -1,6 +1,6 @@
 use crate::ast::*;
 use crate::lexer::token::{self, *};
-use crate::parser::ast::Mutability;
+
 pub struct Parser {
     tokens: Vec<TokenInfo>,
     current: usize,
@@ -24,7 +24,7 @@ impl Parser {
     fn parse_statement(&mut self) ->Result<Stmt, String> {
         match &self.peek().token {
             Token::Make => self.parse_make(),
-            _ => self.par
+            _ => self.parse
         }
     }
 
@@ -41,6 +41,25 @@ impl Parser {
         } else {
             return Err(self.error("Expected identifier"));
         }
+
+    }
+
+    fn parse_expression_statement(&mut self) -> Result<Stmt, String> {
+        let expr = self.parse_expression()?;
+        self.consume(Token::Semicolon, "Expected ';' after expression")?;
+        Ok(Stmt::Expression(expr))
+    }
+
+    //Expressions (with precedence)
+
+    fn parse_expression(&mut self) -> Result<Expr, String> {
+        self.parse_assignment()
+    }
+
+    fn parse_assignment(&mut self) -> Result<Expr, String> {
+        let expr = self.parse_or()?;
+
+        if self.matches(&Token::Eq)
 
     }
 
@@ -71,11 +90,11 @@ impl Parser {
         std::mem::discriminant(&self.peek().token) == std::mem::discriminant(token)
     }
     fn advance (&mut self) {
-        if !sel.is_at_end() {
+        if !self.is_at_end() {
             self.current += 1;
         }
     }
-    fn is_at_end() ->bool {
+    fn is_at_end(&self) ->bool {
         matches!(self.peek().token, Token::Eof)
     }
     fn peek(&self) -> &TokenInfo {
@@ -97,7 +116,7 @@ impl Parser {
         match &self.peek().token {
             Token::Pub => {
                 self.advance();
-                Ok(Scope::Pub)
+                Ok(Scope::Public)
             }
             Token::Local => {
                 self.advance();

@@ -94,7 +94,7 @@ pub enum Stmt {
         name: String,
         scope: Scope,
         mutability: Mutability,
-        type_annotation: Option<String>,
+        type_annotation: Option<Types>,
         value: Expr, 
     },
 
