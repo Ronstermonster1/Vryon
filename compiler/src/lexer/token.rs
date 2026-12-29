@@ -32,7 +32,7 @@ pub enum Token {
     NilLiteral,
 
     //Initialisation and assignment 
-    Assign, //=
+    Assign, //=!
     PlusAssign, // +=
     MinusAssign, // -=
     MultiplyAssign, // *=
@@ -73,7 +73,7 @@ pub enum Token {
     //Comparison Operators
     LessThan,
     GreaterThan,
-    EqualEqual,
+    EqualityComparison, // ::?
     NotEqual,
     LessEqual,
     GreaterEqual,

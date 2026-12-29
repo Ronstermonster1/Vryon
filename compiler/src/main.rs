@@ -1,16 +1,13 @@
 mod lexer;
-mod ast;
 mod parser;
 use crate::lexer::lexer::Lexer;
 
 fn main() {
     let source = r#"
-        make mut pub Amount(float) := 20.0;
-        make pub Name(str) :: "Ronnie";
-
-        make pu fn print(&Name) {
-            return Name;
-        }        
+        make health =! 75;
+        health ::? 75;
+        health := 100;
+        health :: 100;       
     "#;
 
 

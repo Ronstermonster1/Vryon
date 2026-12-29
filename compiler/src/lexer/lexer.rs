@@ -63,9 +63,9 @@ impl Lexer {
             ("..=", Token::RangeInclusive),
             ("...", Token::Spread),
             (">>>", Token::UnsignedRightShift),
+            ("::?", Token::EqualityComparison),
 
             // Two-character operators
-            ("=?", Token::EqualEqual),
             ("!=", Token::NotEqual),
             ("+=", Token::PlusAssign),
             ("-=", Token::MinusAssign),
@@ -94,6 +94,7 @@ impl Lexer {
             ("::", Token::ConstInitialise),
             ("<=", Token::LessEqual),
             (">=", Token::GreaterEqual),
+            ("=!", Token::Assign),
 
             // Single-character operators
             ("+", Token::Plus),
@@ -123,6 +124,7 @@ impl Lexer {
             ("]", Token::RightBracket),
             (",", Token::Comma),
             (";", Token::Semicolon),
+
         ];
 
         loop {

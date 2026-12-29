@@ -1,4 +1,5 @@
-use crate::ast::*;
+use crate::lexer::token::Token::Type;
+use crate::parser::ast::*;
 use crate::lexer::token::{self, *};
 
 pub struct Parser {
@@ -27,21 +28,55 @@ impl Parser {
             _ => self.parse
         }
     }
-
     fn parse_make(&mut self) -> Result<Stmt, String> {
         self.consume(Token::Make, "Expected 'make'")?;
-
         let scope = self.parse_scope()?;
+
         let mutability = self.parse_mutability()?;
-        
+
         let name = if let Token::Identifier(n) = &self.peek().token {
             let name = n.clone();
             self.advance();
             name
         } else {
-            return Err(self.error("Expected identifier"));
+            return Err(self.error("Expected Identifier"));
+        };
+
+        self.consume(Token::LeftParen, "Expected '(' before type ")?;
+
+        let type_anotation = match &self.peek().token {
+            Token::Identifier(t) => {
+                let t = t.clone();
+                self.advance();
+
+                match t.as_str() {
+                    "int" => Types::Int,
+                    "float" => Types::Float,
+                    "bool" => Types::Bool,
+                    "str" | "string" => Types::String,
+                    "char" => Types::Char,
+                    _ => return Err(self.error("Unknown variable type")),
+                }
+            }
+            _ => return Err(self.error("Expected varibale type")),
+        };
+
+        self.consume(Token::RightParen, "Expected ')' after type")?;
+
+        match &mutability {
+            Mutability::Mutable => {
+                self.consume(Token::MutInitialise, "Expected ':=' for mutable variable",)?;
+            }
+            Mutability::Constant => {
+                self.consume(Token::ConstInitialise, "Expected '::' for constant variable",)?;
+            }
         }
 
+        let value = self.parse_assignment()?;
+
+        self.consume(Token::Semicolon, "Expected ';' after variable decleration")?;
+
+        Ok(Stmt::Make {name, scope, mutability, type_annotation: Some(type_anotation), value,})
     }
 
     fn parse_expression_statement(&mut self) -> Result<Stmt, String> {
@@ -59,7 +94,15 @@ impl Parser {
     fn parse_assignment(&mut self) -> Result<Expr, String> {
         let expr = self.parse_or()?;
 
-        if self.matches(&Token::Eq)
+        if self.matches(&Token::Assign) {
+            if let Expr::Identifier(name) = expr {
+                let value = Box::new(self.parse_assignment()?);
+                return Ok(Expr::Assign { name, value });
+            } else {
+                return Err(self.error("Invalid assignment target"));
+            }
+        }
+        Ok(expr)
 
     }
 
