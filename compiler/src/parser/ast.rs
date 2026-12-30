@@ -68,6 +68,17 @@ pub enum Mutability {
     Constant,
 }
 #[derive(Debug, Clone, PartialEq)]
+pub struct Parameter {
+    pub name: String,
+    pub parameter_typee: Types,
+}
+#[derive(Debug, Clone, PartialEq)]
+pub enum ImportType {
+    Native,
+    LL, 
+
+} // used for native and local library imports 
+#[derive(Debug, Clone, PartialEq)]
 pub enum Types {
     // Integer types 
     Int,
@@ -86,8 +97,10 @@ pub enum Types {
 //Statement Nodes
 #[derive(Debug, Clone, PartialEq)]
 pub enum Stmt {
-    //Expression statement: expr;
+    //Basics statements
     Expression(Expr),
+    Return(Option<Expr>),
+    Block(Option<Expr>),
 
     //Variable 
     Make {
@@ -97,10 +110,6 @@ pub enum Stmt {
         type_annotation: Option<Types>,
         value: Expr, 
     },
-
-    // Block: {stmt1; stmt2;}
-    Block(Vec<Stmt>),
-
     //If Statment: if expr {block} else {block}
     If {
         condition: Expr,
@@ -123,13 +132,39 @@ pub enum Stmt {
     Fn {
         name: String,
         scope: Scope,
-        params: Vec<String>,
+        params: Vec<Parameter>,
         return_type: Option<Types>,
         body: Vec<Stmt>,
     },
+    Struct {
+        name: String,
+        scope: Scope,
+        fields: Vec<Parameter>,
+    },
+
+    Implement {
+        target: String, //What struct are we targeting?
+        methods: Vec<Stmt>, //whats implemented into the struct 
+    },
+
+    Event {
+        name: String,
+        scope: Scope,
+    },
+    Enum {
+        name: String,
+        scope: Scope,
+        variants: Vec<String>,
+    },
+
+    Trait {
+        name: String,
+        scope: Scope,
+        methods: Vec<Stmt>,
+    },
 
     //Return statement: return Expr;
-    Return(Option<Expr>),
+
 }
 
 //operators 

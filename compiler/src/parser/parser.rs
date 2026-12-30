@@ -44,22 +44,7 @@ impl Parser {
 
         self.consume(Token::LeftParen, "Expected '(' before type ")?;
 
-        let type_anotation = match &self.peek().token {
-            Token::Identifier(t) => {
-                let t = t.clone();
-                self.advance();
-
-                match t.as_str() {
-                    "int" => Types::Int,
-                    "float" => Types::Float,
-                    "bool" => Types::Bool,
-                    "str" | "string" => Types::String,
-                    "char" => Types::Char,
-                    _ => return Err(self.error("Unknown variable type")),
-                }
-            }
-            _ => return Err(self.error("Expected varibale type")),
-        };
+        let type_anotation = self.parse_type()?;
 
         self.consume(Token::RightParen, "Expected ')' after type")?;
 
@@ -77,6 +62,45 @@ impl Parser {
         self.consume(Token::Semicolon, "Expected ';' after variable decleration")?;
 
         Ok(Stmt::Make {name, scope, mutability, type_annotation: Some(type_anotation), value,})
+    }
+    fn parse_fn(&mut self) -> Result<Stmt, String> {
+
+    }
+    fn parse_struct(&mut self) -> Result<Stmt, String> {
+
+    } 
+    fn parse_enum(&mut self) -> Result<Stmt, String> {
+
+    }
+    fn parse_trait(&mut self) -> Result<Stmt, String> {
+
+    }
+    fn parse_implement(&mut self) ->Result<Stmt, String> {
+
+    }
+    fn parse_event(&mut self) -> Result<Stmt, String> {
+
+    }
+    fn parse_if(&mut self) -> Result<Stmt, String> {
+
+    }
+    fn parse_while(&mut self) -> Result<Stmt, String> {
+
+    }
+    fn parse_for(&mut self) -> Result<Stmt, String> {
+
+    }
+    fn parse_return(&mut self) -> Result<Stmt, String> {
+
+    }
+    fn parse_break(&mut self) -> Result<Stmt, String> {
+
+    }
+    fn parse_continue(&mut self) -> Result<Stmt, String> {
+
+    }
+    fn parse_loop(&mut self) -> Result<Stmt, String> {
+
     }
 
     fn parse_expression_statement(&mut self) -> Result<Stmt, String> {
@@ -183,6 +207,24 @@ impl Parser {
                 Ok(Mutability::Constant)
             }
             _ => Err(self.error("Expected Mutability")),
+        }
+    }
+    fn parse_type(&mut self) ->Result<Types, String> {
+        match &self.peek().token {
+            Token::Identifier(name) => {
+                let name = name.clone();
+                self.advance();
+                match name.as_str() {
+                    "int" => Ok(Types::Int),
+                    "float" => Ok(Types::Float),
+                    "bool" => Ok(Types::Bool),
+                    "str" | "string" => Ok(Types::String),
+                    "char" => Ok(Types::Char),
+                    "void" => Ok(Types::Void),
+                    _ => Ok(Types::Named(name)),
+                }
+            }
+            _ => Err(self.error("Expected A type")),
         }
     }
 }
