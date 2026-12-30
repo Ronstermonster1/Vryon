@@ -103,7 +103,7 @@ pub enum Stmt {
     Block(Option<Expr>),
 
     //Variable 
-    Make {
+    Make { 
         name: String,
         scope: Scope,
         mutability: Mutability,

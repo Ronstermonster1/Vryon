@@ -1,4 +1,4 @@
-use crate::lexer::token::Token::{GreaterEqual, Type};
+
 use crate::parser::ast::*;
 use crate::lexer::token::{self, *};
 
@@ -242,7 +242,7 @@ impl Parser {
         Ok(expr)
     }
     fn parse_unary(&mut self) -> Result<Expr, String> {
-        if let Some(op) = self.match_tokens(&[Token::Minus, Token::Not,])
+        if let Some(op) = self.match_tokens(&[Token::Minus,Token::])
     }
     //Helper methods
 
