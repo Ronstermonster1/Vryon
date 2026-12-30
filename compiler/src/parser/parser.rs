@@ -1,4 +1,4 @@
-use crate::lexer::token::Token::Type;
+use crate::lexer::token::Token::{GreaterEqual, Type};
 use crate::parser::ast::*;
 use crate::lexer::token::{self, *};
 
@@ -102,6 +102,16 @@ impl Parser {
     fn parse_loop(&mut self) -> Result<Stmt, String> {
 
     }
+    fn parse_block(&mut self) ->Result<Stmt, String> {
+        self.consume(Token::LeftBrace, "Expected '{'")?;
+        let mut statements = Vec::New();
+
+        while !self.check(&Token::RightBrace) && !self.is_at_end() {
+            statements.push(self.parse_statement()?);
+        }
+        self.consume(Token::RightBrace, "Expected '}' after block")?;
+        Ok(Stmt::Block(statements))
+    }
 
     fn parse_expression_statement(&mut self) -> Result<Stmt, String> {
         let expr = self.parse_expression()?;
@@ -129,7 +139,111 @@ impl Parser {
         Ok(expr)
 
     }
+    fn parse_or(&mut self) ->Result<Expr, String> {
+        let mut expr = self.parse_and()?;
 
+        while self.matches(&Token::LogicalOr) {
+            let right = Box::New(self.parse_and()?);
+            expr = Expr::Binary {
+                left: Box::new(expr),
+                op: BinaryOp::Or,
+                right,
+            };;
+        }
+        Ok(expr)
+    }
+    fn parse_and(&mut self) -> Result<Expr, String> {
+        let mut expr = self.parse_equality()?;
+
+        while self.matches(&Token::LogicalAnd) {
+            let right = Box::new(self.parse_equality()?);
+            expr = Expr::Binary {
+                left: Box::new(expr),
+                op: BinaryOp::And,
+                right,
+            };
+        }
+        Ok(expr)
+    }
+    fn parse_equality(&mut self) -> Result<Expr, String> {
+        let mut expr = self.parse_comparison()?;
+
+        while let Some(op) = self.match_tokens(&[Token::EqualityComparison, Token::NotEqual]) {
+            let binary_op = match op {
+                Token::EqualityComparison => BinaryOp::Equal,
+                Token::NotEqual => BinaryOp::NotEqual,
+                _ => unreachable!(),
+            };
+            let right = Box::new(self.parse_comparison()?);
+            expr = Expr::Binary {
+                left: Box::new(expr),
+                op: binary_op,
+                right,
+            };
+        }
+        Ok(expr)
+    }
+
+    fn parse_comparison(&mut self) -> Result<Expr, String> {
+        let mut expr = self.parse_term()?;
+
+        while let Some(op) = self.match_tokens(&[Token::LessThan, Token::LessEqual, Token::GreaterThan, Token::GreaterEqual,]) {
+            let binary_op = match op {
+                Token::LessThan => BinaryOp::Less,
+                Token::LessEqual => BinaryOp::LessEqual,
+                Token::GreaterThan => BinaryOp::Greater,
+                Token::GreaterEqual => BinaryOp::GreaterEqual,
+                _ => unreachable!(),
+            };
+            let right = Box::new(self.parse_term()?);
+            expr = Expr::Binary { left:Box::new(expr),
+                op: binary_op, 
+                right,
+            };
+        }
+        Ok(expr)
+    }
+    fn parse_term(&mut self) -> Result<Expr, String> {
+        let mut expr = self.parse_factor()?;
+
+        while let Some(op) = self.match_tokens(&[Token::Plus, Token::Minus]) {
+            let binary_op = match op {
+                Token::Plus => BinaryOp::Add,
+                Token::Minus =>BinaryOp::Subtract,
+                _ => unreachable!(),
+            };
+            let right = Box::new(self.parse_factor()?);
+            expr = Expr::Binary {
+                left: Box::new(expr),
+                op: binary_op,
+                right,
+            };
+        }
+        Ok(expr)
+    }
+
+
+    fn parse_factor(&mut self) -> Result<Expr, String> {
+        let mut expr = self.parse_unary()?;
+        while let Some(op) = self.match_tokens(&[Token::Multiply, Token::Slash, Token::Percent]) {
+            let binary_op = match op {
+                Token::Multiply => BinaryOp::Multiply,
+                Token::Slash => BinaryOp::Divide,
+                Token::Percent => BinaryOp::Modulo,
+                _ => unreachable!(),
+            };
+            let right = Box::new(self.parse_unary()?);
+            expr = Expr::Binary {
+                left: Box::new(expr),
+                op: binary_op,
+                right,
+            };
+        }
+        Ok(expr)
+    }
+    fn parse_unary(&mut self) -> Result<Expr, String> {
+        if let Some(op) = self.match_tokens(&[Token::Minus, Token::Not,])
+    }
     //Helper methods
 
     fn matches(&mut self, token: &Token) -> bool {
