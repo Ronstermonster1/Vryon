@@ -104,7 +104,7 @@ impl Parser {
     }
     fn parse_block(&mut self) ->Result<Stmt, String> {
         self.consume(Token::LeftBrace, "Expected '{'")?;
-        let mut statements = Vec::New();
+        let mut statements = Vec::new();
 
         while !self.check(&Token::RightBrace) && !self.is_at_end() {
             statements.push(self.parse_statement()?);
@@ -143,7 +143,7 @@ impl Parser {
         let mut expr = self.parse_and()?;
 
         while self.matches(&Token::LogicalOr) {
-            let right = Box::New(self.parse_and()?);
+            let right = Box::new(self.parse_and()?);
             expr = Expr::Binary {
                 left: Box::new(expr),
                 op: BinaryOp::Or,
@@ -242,7 +242,9 @@ impl Parser {
         Ok(expr)
     }
     fn parse_unary(&mut self) -> Result<Expr, String> {
-        if let Some(op) = self.match_tokens(&[Token::Minus,Token::])
+        if let Some(op) = self.match_tokens(&[Token::Minus,Token::LogicalNot,]) {
+
+        }
     }
     //Helper methods
 

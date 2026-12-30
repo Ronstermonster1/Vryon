@@ -1,3 +1,14 @@
-/target
-/compiler/target
-/.vscode
+# Rust build files
+/target/
+/compiler/target/
+
+# Editor settings
+/.vscode/
+
+# macOS
+.DS_Store
+**/.DS_Store
+
+# Temporary files
+*.tmp
+*.swp
